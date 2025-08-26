@@ -168,7 +168,11 @@ export default function App() {
 
 
   useEffect(() => save(LS_USERS, users), [users]);
-  useEffect(() => currentUserId && save(LS_CURRENT, currentUserId), [currentUserId]);
+  useEffect(() => {
+    if (currentUserId) {
+      save(LS_CURRENT, currentUserId);
+    }
+  }, [currentUserId]);
   useEffect(() => save(LS_TASKS, tasks), [tasks]);
   useEffect(() => save(LS_OUTBOX, outbox), [outbox]);
 
@@ -261,7 +265,7 @@ export default function App() {
       return;
     }
     // delegated: assignee marks done => UNDER_REVIEW + email owner
-    const updated = { ...t, status: 'UNDER_REVIEW', updatedAt: Date.now() };
+    const updated = { ...t, status: 'UNDER_REVIEW' as TaskStatus, updatedAt: Date.now() };
     setTasks(prev => prev.map(x => x.id === t.id ? updated : x));
     const ownerEmail = users.find(u => u.id === t.ownerId)?.email || '';
     pushEmail([ownerEmail], `Task under review: ${t.title}`, `Assignee marked \"Done\". Please review and complete.`, { taskId: t.id, event: 'under_review' });
